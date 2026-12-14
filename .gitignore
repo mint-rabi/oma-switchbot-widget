@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+.test-tmp/
+credentials.json
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+catalog.json
