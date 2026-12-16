@@ -6,6 +6,8 @@ Omarchyのバーから開くSwitchBot操作パネル。既存の `windows-swtich
 
 - バーのアイコンから開くポップアップで、機器・赤外線リモコンのON/OFFと手動シーンの実行（外側をクリックすると閉じます）
 - 手動シーンはスマホ側で作成したグループの操作にも利用できます
+- よく使う機器・シーンのピン留め（ポップアップ上部の「ピン留め」欄に表示）
+- 電源操作できない機器（センサー、ハブ、ロックなど）はポップアップに表示しません。非表示の件数はポップアップ下部に表示します
 - 一覧のローカルキャッシュと手動更新
 - Token / Secretの設定・削除（設定ウィンドウ）
 - 名前・機種による検索（設定ウィンドウ側の一覧）
@@ -45,6 +47,7 @@ omarchy bar put switchbot.panel --section right
 
 - 左クリック：ポップアップを開閉します。開いたときは保存済みの一覧を表示するだけで、APIには通信しません
 - 更新ボタン（󰑐）：SwitchBot APIから一覧を取得し直します
+- ピンボタン（󰤱 / 󰐃）：その機器・シーンを上部の「ピン留め」欄に固定します。もう一度押すと外れます。ピン留めした順に並び、APIには通信しません
 - 歯車ボタン（󰒓）または右クリック：Token / Secretの設定ウィンドウを開きます
 
 キーボードショートカットから開く場合は、`~/.config/hypr/bindings.lua` に `omarchy-shell switchbot.panel toggle` を実行するバインドを追加します。外すときは `~/.config/omarchy/shell.json` の `bar.layout` から `switchbot.panel` を削除するか、`omarchy plugin disable switchbot.panel` を実行します。
@@ -56,6 +59,7 @@ omarchy-switchbot --list                 # 保存済みの一覧（API通信な�
 omarchy-switchbot --refresh              # 一覧を取得し直す
 omarchy-switchbot --power <機器ID> on|off
 omarchy-switchbot --scene <シーンID>
+omarchy-switchbot --pin <ID> / --unpin <ID>   # ピン留め（API通信なし）
 ```
 
 ### Waybarを使っている場合
@@ -88,6 +92,7 @@ o.window("^org\\.omarchy\\.SwitchBotWidget(\\.Demo)?$", { float = true, center =
 
 - 設定：`~/.config/switchbot-widget/credentials.json`
 - 一覧：`~/.cache/switchbot-widget/catalog.json`
+- ピン留め：`~/.config/switchbot-widget/pins.json`（最大50件。認証情報を削除すると一緒に消えます）
 - アプリ：`~/.local/share/omarchy-switchbot-widget/`
 - 起動コマンド：`~/.local/bin/omarchy-switchbot`
 

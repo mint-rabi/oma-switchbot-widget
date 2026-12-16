@@ -14,6 +14,10 @@ from urllib.request import Request, urlopen
 import uuid
 
 
+MAX_PINS = 50
+MAX_ID = 120
+
+
 class SwitchBotError(Exception):
     pass
 
@@ -67,7 +71,34 @@ class Store:
 
     def clear_credentials(self):
         (self.config / "credentials.json").unlink(missing_ok=True)
+        (self.config / "pins.json").unlink(missing_ok=True)
         (self.cache / "catalog.json").unlink(missing_ok=True)
+
+    def load_pins(self):
+        """Pinned device/scene ids, in the order they were pinned."""
+        try:
+            data = json.loads((self.config / "pins.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return []
+        if not isinstance(data, list):
+            return []
+        pins = []
+        for item in data:
+            if isinstance(item, str) and item and item not in pins:
+                pins.append(item[:MAX_ID])
+        return pins[:MAX_PINS]
+
+    def set_pinned(self, item_id, pinned):
+        item_id = str(item_id or "").strip()
+        if not item_id or len(item_id) > MAX_ID:
+            raise SwitchBotError("ピン留めするIDが不正です。")
+        pins = [pin for pin in self.load_pins() if pin != item_id]
+        if pinned:
+            if len(pins) >= MAX_PINS:
+                raise SwitchBotError(f"ピン留めは{MAX_PINS}件までです。")
+            pins.append(item_id)
+        atomic_json(self.config / "pins.json", pins)
+        return pins
 
     def load_catalog(self):
         try:

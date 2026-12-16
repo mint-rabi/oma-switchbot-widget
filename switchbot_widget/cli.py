@@ -49,15 +49,31 @@ def items(catalog):
     return [row for row in rows if row["id"]][:MAX_ITEMS]
 
 
+def popup_items(catalog, pins):
+    """Rows for the popup: operable only, pinned first in pin order.
+
+    Returns (rows, hidden) where hidden counts devices without power control.
+    """
+    rows = items(catalog)
+    operable = [row for row in rows if row["kind"] == "scene" or row["power"]]
+    order = {pin: index for index, pin in enumerate(pins)}
+    for row in operable:
+        row["pinned"] = row["id"] in order
+    pinned = sorted((row for row in operable if row["pinned"]), key=lambda row: order[row["id"]])
+    rest = [row for row in operable if not row["pinned"]]
+    return pinned + rest, len(rows) - len(operable)
+
+
 def listing(store, catalog):
     try:
         store.credentials()
         configured = True
     except SwitchBotError:
         configured = False
+    rows, hidden = popup_items(catalog, store.load_pins())
     return {"ok": True, "configured": configured,
             "cachedAt": _text((catalog or {}).get("cachedAt"), "") if catalog else "",
-            "items": items(catalog)}
+            "items": rows, "hidden": hidden}
 
 
 def run(args, store=None, client=None):
@@ -66,6 +82,11 @@ def run(args, store=None, client=None):
     try:
         if args.list:
             return listing(store, DEMO if args.demo else store.load_catalog())
+        if args.pin or args.unpin:
+            if args.demo:
+                return {"ok": False, "error": "デモではピン留めを保存しません。"}
+            store.set_pinned(args.pin or args.unpin, bool(args.pin))
+            return listing(store, store.load_catalog())
         if args.demo:
             if args.refresh:
                 return listing(store, DEMO)

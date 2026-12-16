@@ -153,7 +153,7 @@ class Panel(Gtk.ApplicationWindow):
             self.token.set_text("")
             self.secret.set_text("")
             self.render()
-            self.status.set_text("保存した認証情報と一覧を削除しました。環境変数の設定は維持されます。")
+            self.status.set_text("保存した認証情報・一覧・ピン留めを削除しました。環境変数の設定は維持されます。")
         except Exception as error:
             self.status.set_text(str(error))
 

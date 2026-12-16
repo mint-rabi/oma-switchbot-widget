@@ -9,11 +9,17 @@
   "action.on": "ON",
   "action.off": "OFF",
   "action.run": "実行",
-  "noPower": "電源操作対象外",
   "sending": "%1 に送信中…",
   "empty": "更新ボタンで機器・シーンを取得してください。",
   "notConfigured": "設定（歯車アイコン、またはバーのアイコンを右クリック）でTokenとSecretを保存してください。",
   "error.output": "omarchy-switchbot の応答を読み取れませんでした。",
   "error.launch": "~/.local/bin/omarchy-switchbot を実行できませんでした。install.sh を実行し直してください。",
-  "stale": "一覧は現在の電源状態ではありません。"
+  "stale": "一覧は現在の電源状態ではありません。",
+  "pinned": "ピン留め",
+  "pin": "上部にピン留め",
+  "unpin": "ピン留めを外す",
+  "noOperable": "ここで操作できる機器・シーンがありません。電源操作できない機器は表示していません。",
+  "hidden": {
+    "other": "電源操作できない機器 %1 件は表示していません。"
+  }
 }

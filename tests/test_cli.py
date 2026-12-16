@@ -5,12 +5,13 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from switchbot_widget.cli import MAX_ITEMS, MAX_TEXT, items, run
-from switchbot_widget.core import Store, SwitchBotError
+from switchbot_widget.cli import MAX_ITEMS, MAX_TEXT, items, popup_items, run
+from switchbot_widget.core import MAX_PINS, Store, SwitchBotError, atomic_json
 
 
 def args(**values):
-    base = {"list": False, "refresh": False, "power": None, "scene": None, "demo": False}
+    base = {"list": False, "refresh": False, "power": None, "scene": None,
+            "pin": None, "unpin": None, "demo": False}
     base.update(values)
     return Namespace(**base)
 
@@ -54,7 +55,7 @@ class CliTests(unittest.TestCase):
 
     def test_list_without_credentials_is_offline(self):
         result = run(args(list=True), self.store)
-        self.assertEqual(result, {"ok": True, "configured": False, "cachedAt": "", "items": []})
+        self.assertEqual(result, {"ok": True, "configured": False, "cachedAt": "", "items": [], "hidden": 0})
 
     def test_refresh_saves_catalog(self):
         self.store.save_credentials("t", "s")
@@ -81,3 +82,71 @@ class CliTests(unittest.TestCase):
     def test_demo_never_needs_credentials(self):
         self.assertTrue(run(args(scene="demo-night", demo=True), self.store)["ok"])
         self.assertTrue(run(args(list=True, demo=True), self.store)["items"])
+
+
+CATALOG = {"devices": [{"deviceId": "plug", "deviceName": "Plug", "deviceType": "Plug"},
+                       {"deviceId": "meter", "deviceName": "Meter", "deviceType": "Meter"},
+                       {"deviceId": "bulb", "deviceName": "Bulb", "deviceType": "Color Bulb"}],
+           "remotes": [{"deviceId": "fan", "deviceName": "Fan", "remoteType": "DIY Fan"},
+                       {"deviceId": "tv", "deviceName": "TV", "remoteType": "TV"}],
+           "scenes": [{"sceneId": "night", "sceneName": "Night"}], "cachedAt": "now"}
+
+
+@patch.dict(os.environ, {"SWITCHBOT_TOKEN": "", "SWITCHBOT_SECRET": ""})
+class PinTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        root = Path(temp.name)
+        self.store = Store(root / "config", root / "cache")
+        atomic_json(self.store.cache / "catalog.json", CATALOG)
+
+    def ids(self, result):
+        return [row["id"] for row in result["items"]]
+
+    def test_popup_hides_unoperable_devices(self):
+        rows, hidden = popup_items(CATALOG, [])
+        self.assertEqual([row["id"] for row in rows], ["plug", "bulb", "tv", "night"])
+        self.assertEqual(hidden, 2)
+        self.assertFalse(any(row["pinned"] for row in rows))
+
+    def test_pins_come_first_in_pin_order(self):
+        run(args(pin="night"), self.store)
+        result = run(args(pin="tv"), self.store)
+        self.assertEqual(self.ids(result), ["night", "tv", "plug", "bulb"])
+        self.assertEqual([row["pinned"] for row in result["items"]], [True, True, False, False])
+        self.assertEqual(self.ids(run(args(unpin="night"), self.store)), ["tv", "plug", "bulb", "night"])
+        self.assertEqual(self.ids(run(args(list=True), self.store)), ["tv", "plug", "bulb", "night"])
+
+    def test_pinning_hidden_or_unknown_id_does_not_show_it(self):
+        result = run(args(pin="meter"), self.store)
+        self.assertNotIn("meter", self.ids(result))
+        self.assertEqual(result["hidden"], 2)
+
+    def test_pin_storage_is_bounded_and_validated(self):
+        self.assertFalse(run(args(pin=" "), self.store)["ok"])
+        self.assertFalse(run(args(pin="x" * 500), self.store)["ok"])
+        for index in range(MAX_PINS):
+            self.store.set_pinned(f"id{index}", True)
+        self.assertFalse(run(args(pin="one-more"), self.store)["ok"])
+        self.store.set_pinned("id0", True)  # re-pinning moves it to the end, still allowed
+        self.assertEqual(self.store.load_pins()[-1], "id0")
+
+    def test_corrupt_pins_file_is_ignored(self):
+        self.store.config.mkdir(parents=True)
+        (self.store.config / "pins.json").write_text('{"not": "a list"}')
+        self.assertEqual(self.store.load_pins(), [])
+        (self.store.config / "pins.json").write_text('["tv", 3, "tv", ""]')
+        self.assertEqual(self.store.load_pins(), ["tv"])
+
+    def test_demo_does_not_write_pins(self):
+        self.assertFalse(run(args(pin="demo-tv", demo=True), self.store)["ok"])
+        self.assertFalse((self.store.config / "pins.json").exists())
+
+    def test_clearing_credentials_clears_pins(self):
+        self.store.save_credentials("t", "s")
+        self.store.set_pinned("tv", True)
+        self.store.save_credentials("t", "s")
+        self.assertEqual(self.store.load_pins(), ["tv"])
+        self.store.clear_credentials()
+        self.assertEqual(self.store.load_pins(), [])

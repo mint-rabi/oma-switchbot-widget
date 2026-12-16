@@ -31,8 +31,11 @@ BarWidget {
   property string message: ""
   property bool messageIsError: false
   property var items: []
-  readonly property var devices: items.filter(function(row) { return row.kind === "device" })
-  readonly property var scenes: items.filter(function(row) { return row.kind === "scene" })
+  property int hidden: 0
+  // The CLI already drops devices without power control and puts pins first.
+  readonly property var pinned: items.filter(function(row) { return row.pinned === true })
+  readonly property var devices: items.filter(function(row) { return row.kind === "device" && row.pinned !== true })
+  readonly property var scenes: items.filter(function(row) { return row.kind === "scene" && row.pinned !== true })
 
   Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
 
@@ -76,6 +79,7 @@ BarWidget {
       root.items = result.items.slice(0, 300)
       root.configured = result.configured !== false
       root.cachedAt = String(result.cachedAt || "").slice(0, 40)
+      root.hidden = Math.max(0, Math.min(10000, Number(result.hidden) || 0))
       root.loaded = true
     }
     if (result.ok === false) {
@@ -158,8 +162,18 @@ BarWidget {
       anchors.verticalCenter: parent.verticalCenter
       spacing: Style.space(6)
 
+      PanelActionButton {
+        anchors.verticalCenter: parent.verticalCenter
+        iconText: line.row.pinned ? "\u{F0403}" : "\u{F0931}"
+        tooltipText: line.row.pinned ? strings.t("unpin") : strings.t("pin")
+        foreground: line.row.pinned ? root.foreground : root.dim
+        fontFamily: root.fontFamily
+        enabled: !root.busy && !root.demo
+        onClicked: root.call([line.row.pinned ? "--unpin" : "--pin", line.row.id], "")
+      }
+
       Repeater {
-        model: line.row.kind === "scene" ? ["run"] : (line.row.power ? ["on", "off"] : [])
+        model: line.row.kind === "scene" ? ["run"] : ["on", "off"]
         Button {
           required property string modelData
           text: strings.t("action." + modelData)
@@ -174,12 +188,6 @@ BarWidget {
         }
       }
 
-      PlainText {
-        visible: line.row.kind !== "scene" && !line.row.power
-        text: strings.t("noPower")
-        color: root.dim
-        font.pixelSize: Style.font.bodySmall
-      }
     }
   }
 
@@ -255,7 +263,23 @@ BarWidget {
           wrapMode: Text.WordWrap
           elide: Text.ElideNone
           color: root.dim
-          text: root.configured ? strings.t("empty") : strings.t("notConfigured")
+          text: !root.configured ? strings.t("notConfigured")
+            : (root.hidden > 0 ? strings.t("noOperable") : strings.t("empty"))
+        }
+
+        PanelSectionHeader {
+          visible: root.pinned.length > 0
+          text: strings.t("pinned")
+          foreground: root.foreground
+          fontFamily: root.fontFamily
+        }
+        Column {
+          width: parent.width
+          visible: root.pinned.length > 0
+          Repeater {
+            model: root.pinned
+            Row_ { required property var modelData; row: modelData }
+          }
         }
 
         PanelSectionHeader {
@@ -306,6 +330,16 @@ BarWidget {
           color: root.dim
           font.pixelSize: Style.font.bodySmall
           text: strings.t("stale")
+        }
+
+        PlainText {
+          width: parent.width
+          visible: root.hidden > 0
+          wrapMode: Text.WordWrap
+          elide: Text.ElideNone
+          color: root.dim
+          font.pixelSize: Style.font.bodySmall
+          text: strings.tn("hidden", root.hidden).arg(Commons.I18n.formatNumber(root.hidden))
         }
       }
     }
