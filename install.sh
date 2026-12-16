@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
-python3 -c 'import gi; gi.require_version("Gtk", "3.0"); from gi.repository import Gtk' || {
-  echo 'Install dependencies: sudo pacman -S python python-gobject gtk3' >&2
+python3 -c 'import gi; gi.require_version("Gtk", "4.0"); from gi.repository import Gtk' || {
+  echo 'Install dependencies: sudo pacman -S python python-gobject gtk4' >&2
   exit 1
 }
 data_dir="${XDG_DATA_HOME:-$HOME/.local/share}"

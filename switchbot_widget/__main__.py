@@ -13,8 +13,9 @@ def main():
         return
     try:
         from .ui import run
-    except (ImportError, ValueError):
-        print("GTK3が必要です: sudo pacman -S python-gobject gtk3", file=sys.stderr)
+    except (ImportError, ValueError) as error:
+        print(f"GTK4を読み込めません: {error}", file=sys.stderr)
+        print("未インストールの場合: sudo pacman -S python-gobject gtk4", file=sys.stderr)
         sys.exit(1)
     sys.exit(run(args.demo))
 
