@@ -1,9 +1,0 @@
-// Merge this property into ~/.config/waybar/config.jsonc.
-// Also add "custom/switchbot" to the "modules-right" array.
-"custom/switchbot": {
-  "exec": "$HOME/.local/bin/omarchy-switchbot --waybar",
-  "return-type": "json",
-  "interval": "once",
-  "on-click": "$HOME/.local/bin/omarchy-switchbot",
-  "tooltip": true
-}

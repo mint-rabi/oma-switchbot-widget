@@ -6,18 +6,22 @@ import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
 
-// SwitchBot devices and scenes in a bar popup. All API work is done by
-// `omarchy-switchbot` (Python), run as an argv vector without a shell; it
-// prints one JSON object per call. Opening the popup reads the cached list
+// SwitchBot devices and scenes in a bar popup. All API work is done by the
+// Python package shipped in this same plugin folder (the git checkout that
+// `omarchy plugin add` made), run as an argv vector without a shell; it prints
+// one JSON object per call. Opening the popup reads the cached list
 // only; the API is called on 更新 / ON / OFF / 実行.
 BarWidget {
   id: root
-  moduleName: "switchbot.panel"
+  moduleName: "mint-rabi.switchbot"
   implicitWidth: button.implicitWidth
   implicitHeight: button.implicitHeight
 
-  readonly property string homeDir: Quickshell.env("HOME") || ""
-  readonly property string binary: homeDir + "/.local/bin/omarchy-switchbot"
+  // -I ignores PYTHON* variables and the working directory; -B keeps the
+  // checkout free of __pycache__ so `omarchy plugin update` sees no changes.
+  readonly property string entryScript: decodeURIComponent(
+    Qt.resolvedUrl("bin/omarchy-switchbot").toString().replace(/^file:\/\//, ""))
+  readonly property var python: ["python3", "-I", "-B", entryScript]
   readonly property color foreground: Commons.Color.popups.text
   readonly property color dim: Qt.darker(foreground, 1.4)
   readonly property string fontFamily: Style.font.family
@@ -47,9 +51,9 @@ BarWidget {
   }
   function toggle() { root.opened ? root.close() : root.open() }
 
-  // `omarchy-shell switchbot.panel toggle` opens it from a keybinding.
+  // `omarchy-shell mint-rabi.switchbot toggle` opens it from a keybinding.
   IpcHandler {
-    target: "switchbot.panel"
+    target: "mint-rabi.switchbot"
     enabled: root.moduleName !== "preview"
     function open(): void { root.open() }
     function close(): void { root.close() }
@@ -62,7 +66,7 @@ BarWidget {
     root.messageIsError = false
     root.message = pending
     job.output = ""
-    job.command = [root.binary].concat(args, root.demo ? ["--demo"] : [])
+    job.command = root.python.concat(args, root.demo ? ["--demo"] : [])
     job.running = true
   }
 
@@ -92,7 +96,7 @@ BarWidget {
 
   function openSettings() {
     root.close()
-    Quickshell.execDetached([root.binary, "--settings"])
+    Quickshell.execDetached(root.python.concat(["--settings"]))
   }
 
   Process {

@@ -1,9 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=SwitchBot
-Comment=SwitchBot devices and scenes
-Exec=omarchy-switchbot
-Icon=preferences-system
-Terminal=false
-Categories=Utility;
-StartupWMClass=org.omarchy.SwitchBotWidget
