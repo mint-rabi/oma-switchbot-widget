@@ -6,22 +6,12 @@ gi.require_version("Gdk", "4.0")
 gi.require_version("Gtk", "4.0")
 from gi.repository import Gio, GLib, Gdk, Gtk, Pango
 
+from .cli import DEMO
 from .core import Client, Store, atomic_json, can_power
 
 
-DEMO = {
-    "devices": [
-        {"deviceId": "demo-light", "deviceName": "リビングの照明", "deviceType": "Color Bulb"},
-        {"deviceId": "demo-plug", "deviceName": "デスクの電源", "deviceType": "Plug Mini (JP)"},
-        {"deviceId": "demo-meter", "deviceName": "温湿度計", "deviceType": "Meter"}],
-    "remotes": [{"deviceId": "demo-tv", "deviceName": "テレビ", "remoteType": "TV"}],
-    "scenes": [{"sceneId": "demo-night", "sceneName": "おやすみ"},
-               {"sceneId": "demo-home", "sceneName": "ただいま"}],
-    "cachedAt": "デモデータ"}
-
-
 class Panel(Gtk.ApplicationWindow):
-    def __init__(self, app, demo):
+    def __init__(self, app, demo, settings=False):
         super().__init__(application=app, title="SwitchBot")
         self.demo, self.store, self.busy = demo, Store(), False
         self.catalog = DEMO if demo else self.store.load_catalog()
@@ -82,6 +72,8 @@ class Panel(Gtk.ApplicationWindow):
             except Exception as error:
                 self.notebook.set_current_page(2)
                 self.status.set_text(str(error))
+        if settings:
+            self.notebook.set_current_page(2)
         self.present()
 
     def key_press(self, _controller, keyval, _keycode, _state):
@@ -223,14 +215,16 @@ def vbox(spacing, margin):
                    margin_bottom=margin, margin_start=margin, margin_end=margin)
 
 
-def run(demo=False):
+def run(demo=False, settings=False):
     app = Gtk.Application(application_id="org.omarchy.SwitchBotWidget.Demo" if demo else "org.omarchy.SwitchBotWidget",
                           flags=Gio.ApplicationFlags.DEFAULT_FLAGS)
     def activate(application):
         window = application.get_active_window()
         if window:
+            if settings:
+                window.notebook.set_current_page(2)
             window.present()
         else:
-            Panel(application, demo)
+            Panel(application, demo, settings)
     app.connect("activate", activate)
     return app.run([])

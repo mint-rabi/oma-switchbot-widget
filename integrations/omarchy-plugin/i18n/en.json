@@ -1,0 +1,19 @@
+{
+  "tooltip": "SwitchBot",
+  "refresh": "Refresh list",
+  "refreshing": "Refreshing…",
+  "settings": "Token / Secret settings",
+  "cachedAt": "Saved %1",
+  "devices": "Devices",
+  "scenes": "Scenes",
+  "action.on": "ON",
+  "action.off": "OFF",
+  "action.run": "Run",
+  "noPower": "No power control",
+  "sending": "Sending to %1…",
+  "empty": "Press refresh to load devices and scenes.",
+  "notConfigured": "Save your Token and Secret in settings (gear icon, or right-click the bar icon).",
+  "error.output": "Could not read the response from omarchy-switchbot.",
+  "error.launch": "Could not run ~/.local/bin/omarchy-switchbot. Run install.sh again.",
+  "stale": "The list is not live power state."
+}

@@ -1,15 +1,14 @@
 # omarchy-switchbot-widget
 
-OmarchyのWaybarから開くSwitchBot操作パネル。既存の `windows-swtichbot-controller` のAPI認証・機器一覧・電源操作・手動シーン実行を参考に、Python + GTK4で実装しています。WebサーバーやNode.js、ビルドは不要です。
+Omarchyのバーから開くSwitchBot操作パネル。既存の `windows-swtichbot-controller` のAPI認証・機器一覧・電源操作・手動シーン実行を参考にしています。バーのポップアップはOmarchyシェル（Quickshell）のQMLプラグイン、API通信と設定画面はPython（設定画面はGTK4）で実装しています。WebサーバーやNode.js、ビルドは不要です。
 
 ## できること
 
-- 機器・赤外線リモコン一覧の取得とON/OFF
-- 手動シーンの取得・実行（スマホ側で作成したグループの操作にも利用できます）
-- 名前・機種による検索
+- バーのアイコンから開くポップアップで、機器・赤外線リモコンのON/OFFと手動シーンの実行（外側をクリックすると閉じます）
+- 手動シーンはスマホ側で作成したグループの操作にも利用できます
 - 一覧のローカルキャッシュと手動更新
-- Token / Secretの設定・削除
-- 単一インスタンスでの起動、Escapeで閉じる
+- Token / Secretの設定・削除（設定ウィンドウ）
+- 名前・機種による検索（設定ウィンドウ側の一覧）
 - API通信なしのデモ表示
 
 ## インストール（Omarchy側）
@@ -22,7 +21,7 @@ bash install.sh
 ~/.local/bin/omarchy-switchbot
 ```
 
-設定タブでSwitchBotのToken / Secretを保存し、「更新」で機器とシーンを取得してください。認証情報はチャットやリポジトリに書かず、パネル内で入力してください。
+設定ウィンドウの「設定」タブでSwitchBotのToken / Secretを保存し、バーのポップアップの更新ボタンで機器とシーンを取得してください。設定ウィンドウは `~/.local/bin/omarchy-switchbot --settings`、ポップアップの歯車ボタン、またはバーのアイコンの右クリックで開きます。認証情報はチャットやリポジトリに書かず、パネル内で入力してください。
 
 Token / SecretはSwitchBotアプリの開発者向けオプションで取得できます。アプリV9以降は「プロフィール → 設定 → アプリについて」でバージョンを10回タップし、「開発者向けオプション → トークンを取得」を開きます。[公式API手順](https://github.com/OpenWonderLabs/SwitchBotAPI#getting-started)
 
@@ -34,12 +33,36 @@ Token / SecretはSwitchBotアプリの開発者向けオプションで取得で
 python3 -m switchbot_widget --demo
 ```
 
-## Waybarに追加
+## バーに追加
 
-`~/.config/waybar/config.jsonc` のトップレベルに、`integrations/waybar.jsonc` の `custom/switchbot` 設定を追加します（隣接する項目との間にカンマが必要です）。`modules-right` にも `"custom/switchbot"` を追加します。既存設定はインストーラーで上書きしません。
+現在のOmarchy（4.6.1で確認）のバーはWaybarではなくOmarchyシェル（Quickshell）です。`install.sh` が `~/.config/omarchy/plugins/switchbot-panel/` にバー用プラグイン（`integrations/omarchy-plugin/`）をコピーするので、次のコマンドでバーに置きます。
+
+```bash
+omarchy bar put switchbot.panel --section right
+```
+
+インストール直後に「not a known widget」と出た場合は、シェルがプラグインを読み込むまで数秒待ってからもう一度実行してください。プラグインを更新したあと動作が変わらない場合は `omarchy restart shell` を実行します。
+
+- 左クリック：ポップアップを開閉します。開いたときは保存済みの一覧を表示するだけで、APIには通信しません
+- 更新ボタン（󰑐）：SwitchBot APIから一覧を取得し直します
+- 歯車ボタン（󰒓）または右クリック：Token / Secretの設定ウィンドウを開きます
+
+キーボードショートカットから開く場合は、`~/.config/hypr/bindings.lua` に `omarchy-shell switchbot.panel toggle` を実行するバインドを追加します。外すときは `~/.config/omarchy/shell.json` の `bar.layout` から `switchbot.panel` を削除するか、`omarchy plugin disable switchbot.panel` を実行します。
+
+ポップアップは `omarchy-switchbot` の次のコマンドを引数の配列で直接起動し（シェルは経由しません）、1行のJSONを受け取ります。
+
+```bash
+omarchy-switchbot --list                 # 保存済みの一覧（API通信なし）
+omarchy-switchbot --refresh              # 一覧を取得し直す
+omarchy-switchbot --power <機器ID> on|off
+omarchy-switchbot --scene <シーンID>
+```
+
+### Waybarを使っている場合
+
+Waybarが入っている環境では、`~/.config/waybar/config.jsonc` のトップレベルに `integrations/waybar.jsonc` の `custom/switchbot` 設定を追加し（隣接する項目との間にカンマが必要です）、`modules-right` に `"custom/switchbot"` を追加します。
 
 ```jsonc
-"modules-right": ["custom/switchbot", "bluetooth", "network", "pulseaudio", "cpu", "battery"],
 "custom/switchbot": {
   "exec": "$HOME/.local/bin/omarchy-switchbot --waybar",
   "return-type": "json",
@@ -49,21 +72,17 @@ python3 -m switchbot_widget --demo
 },
 ```
 
-既存の `modules-right` は必要な項目を残して編集してください。Omarchyの `omarchy-refresh-waybar` で反映できます。アイコンが表示されない場合はOmarchyのNerd Font設定を確認するか、`__main__.py` の `text` を `SB` に変更してください。
+反映は `pkill -SIGUSR2 waybar` で行います。`omarchy-refresh-waybar` は設定を初期状態に戻すコマンドなので使わないでください。
 
-参考：[Omarchy公式Waybar設定](https://github.com/omacom/omarchy/blob/master/config/waybar/config.jsonc)
+## 設定ウィンドウのフローティング表示（任意）
 
-## フローティング表示（任意）
+`integrations/hyprland.lua` のルールを `~/.config/hypr/hyprland.lua` の末尾に追加すると、設定ウィンドウが画面中央にフローティング表示されます（Omarchyの `o.window` ヘルパーを使っています）。
 
-通常はHyprlandのウィンドウとして開きます。`integrations/hyprland.conf` のルールを `~/.config/hypr/hyprland.conf` に追加すると右上にフローティング表示できます。付属ルールはHyprland 0.53以降の構文です。古い版では次のルールを使います。
-
-```ini
-windowrulev2 = float, class:^(org\.omarchy\.SwitchBotWidget(\.Demo)?)$
-windowrulev2 = size 460 540, class:^(org\.omarchy\.SwitchBotWidget(\.Demo)?)$
-windowrulev2 = move 100%-480 45, class:^(org\.omarchy\.SwitchBotWidget(\.Demo)?)$
+```lua
+o.window("^org\\.omarchy\\.SwitchBotWidget(\\.Demo)?$", { float = true, center = true, size = { 460, 540 } })
 ```
 
-ルール追加後は `hyprctl reload`。アプリIDが合わない場合は `hyprctl clients` でclassを確認してください。[Hyprland公式ウィンドウルール](https://wiki.hypr.land/Configuring/Window-Rules/)
+追加後は `hyprctl reload` と `hyprctl configerrors` で確認します。アプリIDが合わない場合は `hyprctl clients` でclassを確認してください。[Hyprland公式ウィンドウルール](https://wiki.hypr.land/Configuring/Basics/Window-Rules/)
 
 ## 保存先と認証
 
@@ -92,7 +111,7 @@ python3 -m compileall -q switchbot_widget
 python3 -m switchbot_widget --waybar
 ```
 
-APIテストは通信をモック化しており実機を操作しません。GTK画面とHyprland / Waybar連携はOmarchy上で `--demo` を使って確認してください。
+APIテストは通信をモック化しており実機を操作しません。GTK画面とHyprland / バー連携はOmarchy上で `--demo` を使って確認してください。
 
 ## アンインストール
 
@@ -100,6 +119,7 @@ APIテストは通信をモック化しており実機を操作しません。GT
 rm -r -- "${XDG_DATA_HOME:-$HOME/.local/share}/omarchy-switchbot-widget"
 rm -- "$HOME/.local/bin/omarchy-switchbot"
 rm -- "${XDG_DATA_HOME:-$HOME/.local/share}/applications/omarchy-switchbot.desktop"
+rm -r -- "${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins/switchbot-panel"
 ```
 
-Waybar / Hyprlandに追加した設定は手動で戻してください。認証情報は設定画面から削除できます。
+バー（`shell.json` の `switchbot.panel`）/ Waybar / Hyprlandに追加した設定は手動で戻してください。認証情報は設定画面から削除できます。
