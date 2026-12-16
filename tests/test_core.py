@@ -117,11 +117,14 @@ class StoreTests(unittest.TestCase):
 
     def test_capability_filter(self):
         self.assertTrue(can_power({"deviceType": "Plug Mini (JP)"}))
+        self.assertTrue(can_power({"deviceType": "Air Purifier Table VOC"}))
         self.assertFalse(can_power({"deviceType": "Plug", "enableCloudService": False}))
         for kind in ("Meter", "Lock", "Hub 2", "Unknown", "Indoor Cam"):
             self.assertFalse(can_power({"deviceType": kind}))
         self.assertTrue(can_power({"remoteType": "TV"}, remote=True))
         self.assertFalse(can_power({"remoteType": "Others"}, remote=True))
+        self.assertTrue(can_power({"remoteType": "DIY Fan"}, remote=True))
+        self.assertFalse(can_power({"remoteType": "DIY Others"}, remote=True))
 
 
 if __name__ == "__main__":
