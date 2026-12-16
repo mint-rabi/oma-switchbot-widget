@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
-  "id": "switchbot.panel",
+  "id": "mint-rabi.switchbot",
   "name": "SwitchBot",
-  "version": "1.0.0",
-  "author": "oma-switchbot-widget",
+  "version": "2.0.0",
+  "author": "mint-rabi",
   "license": "MIT",
-  "description": "Opens the SwitchBot control panel from the bar",
+  "description": "Control SwitchBot devices and scenes from a bar popup",
   "kinds": ["bar-widget"],
   "entryPoints": { "barWidget": "BarWidget.qml" },
   "barWidget": {
     "displayName": "SwitchBot",
-    "description": "Opens the SwitchBot control panel",
+    "description": "ON/OFF for SwitchBot devices and manual scenes, with pins",
     "category": "Tools",
     "allowMultiple": false,
     "defaultSection": "right"

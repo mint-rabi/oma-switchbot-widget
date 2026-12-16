@@ -1,6 +1,8 @@
-# omarchy-switchbot-widget
+# oma-switchbot-widget
 
-Omarchyのバーから開くSwitchBot操作パネル。既存の `windows-swtichbot-controller` のAPI認証・機器一覧・電源操作・手動シーン実行を参考にしています。バーのポップアップはOmarchyシェル（Quickshell）のQMLプラグイン、API通信と設定画面はPython（設定画面はGTK4）で実装しています。WebサーバーやNode.js、ビルドは不要です。
+Omarchyのバーから開くSwitchBot操作パネルです。Omarchyシェルのプラグイン（`mint-rabi.switchbot`）として動き、バーのアイコンをクリックするとポップアップで機器のON/OFFや手動シーンの実行ができます。
+
+API通信と認証情報の設定ウィンドウはPythonで実装しています（設定ウィンドウはGTK4）。このPythonコードはプラグインのフォルダーに同梱されています。そのため、インストール・更新・削除はすべて `omarchy plugin` コマンドで行えます。既存の `windows-swtichbot-controller` のAPI認証・機器一覧・電源操作・手動シーン実行を参考にしています。
 
 ## できること
 
@@ -10,73 +12,85 @@ Omarchyのバーから開くSwitchBot操作パネル。既存の `windows-swtich
 - 電源操作できない機器（センサー、ハブ、ロックなど）はポップアップに表示しません。非表示の件数はポップアップ下部に表示します
 - 一覧のローカルキャッシュと手動更新
 - Token / Secretの設定・削除（設定ウィンドウ）
-- 名前・機種による検索（設定ウィンドウ側の一覧）
 - API通信なしのデモ表示
 
-## インストール（Omarchy側）
+## 必要なもの
 
-このリポジトリをOmarchyのPCにコピーまたはcloneして実行します。Python 3.10以降が必要です。
-
-```bash
-sudo pacman -S --needed python python-gobject gtk4
-bash install.sh
-~/.local/bin/omarchy-switchbot
-```
-
-設定ウィンドウの「設定」タブでSwitchBotのToken / Secretを保存し、バーのポップアップの更新ボタンで機器とシーンを取得してください。設定ウィンドウは `~/.local/bin/omarchy-switchbot --settings`、ポップアップの歯車ボタン、またはバーのアイコンの右クリックで開きます。認証情報はチャットやリポジトリに書かず、パネル内で入力してください。
-
-Token / SecretはSwitchBotアプリの開発者向けオプションで取得できます。アプリV9以降は「プロフィール → 設定 → アプリについて」でバージョンを10回タップし、「開発者向けオプション → トークンを取得」を開きます。[公式API手順](https://github.com/OpenWonderLabs/SwitchBotAPI#getting-started)
-
-画面だけ試す場合：
+- Omarchy（4.6.1で確認）。バーがOmarchyシェル（Quickshell）の版が対象です
+- `python3`（3.10以降）。設定ウィンドウには `python-gobject` と `gtk4` も必要です。Omarchyに入っていない場合は次で追加します
 
 ```bash
-~/.local/bin/omarchy-switchbot --demo
-# インストール前でも実行可能
-python3 -m switchbot_widget --demo
+omarchy pkg add python python-gobject gtk4
 ```
 
-## バーに追加
-
-現在のOmarchy（4.6.1で確認）のバーはWaybarではなくOmarchyシェル（Quickshell）です。`install.sh` が `~/.config/omarchy/plugins/switchbot-panel/` にバー用プラグイン（`integrations/omarchy-plugin/`）をコピーするので、次のコマンドでバーに置きます。
+## インストール
 
 ```bash
-omarchy bar put switchbot.panel --section right
+omarchy plugin add https://github.com/mint-rabi/oma-switchbot-widget.git --enable
 ```
 
-インストール直後に「not a known widget」と出た場合は、シェルがプラグインを読み込むまで数秒待ってからもう一度実行してください。プラグインを更新したあと動作が変わらない場合は `omarchy restart shell` を実行します。
+リポジトリが `~/.config/omarchy/plugins/mint-rabi.switchbot/` にcloneされ、バーの右側にアイコンが置かれます。途中で確認を求められます。`--yes` を付けると確認を省略します（場所の選択も省略され、右側に置かれます）。インストール時に実行されるスクリプトはありません。
+
+場所を変えるときは `omarchy bar move mint-rabi.switchbot --section left` のように実行します。
+
+### 初期設定
+
+1. バーのアイコンを右クリック（またはポップアップの歯車ボタン）で設定ウィンドウを開きます
+2. 「設定」タブでSwitchBotのToken / Secretを保存します
+3. ポップアップの更新ボタンで機器とシーンを取得します
+
+Token / SecretはSwitchBotアプリの開発者向けオプションで取得できます。アプリV9以降は「プロフィール → 設定 → アプリについて」でバージョンを10回タップし、「開発者向けオプション → トークンを取得」を開きます。[公式API手順](https://github.com/OpenWonderLabs/SwitchBotAPI#getting-started)。認証情報はチャットやリポジトリに書かず、設定ウィンドウで入力してください。
+
+## 更新
+
+```bash
+omarchy plugin update mint-rabi.switchbot
+```
+
+差分を表示してから取り込みます。プラグインのフォルダーを手で編集していると更新は拒否されます。保存すると自動で読み込み直されますが、動作が変わらない場合は `omarchy restart shell` を実行します。
+
+## アンインストール
+
+```bash
+omarchy plugin remove mint-rabi.switchbot
+```
+
+バーから外し、プラグインのフォルダーを削除します。認証情報・一覧・ピン留めは残るので、不要なら削除します（先に設定ウィンドウで「保存した認証情報を削除」を押しても同じです）。
+
+```bash
+rm -r -- "${XDG_CONFIG_HOME:-$HOME/.config}/switchbot-widget" "${XDG_CACHE_HOME:-$HOME/.cache}/switchbot-widget"
+```
+
+設定ウィンドウ用のHyprlandのルールを追加していた場合は、`~/.config/hypr/hyprland.lua` から手で消してください。
+
+## 操作
 
 - 左クリック：ポップアップを開閉します。開いたときは保存済みの一覧を表示するだけで、APIには通信しません
 - 更新ボタン（󰑐）：SwitchBot APIから一覧を取得し直します
 - ピンボタン（󰤱 / 󰐃）：その機器・シーンを上部の「ピン留め」欄に固定します。もう一度押すと外れます。ピン留めした順に並び、APIには通信しません
 - 歯車ボタン（󰒓）または右クリック：Token / Secretの設定ウィンドウを開きます
 
-キーボードショートカットから開く場合は、`~/.config/hypr/bindings.lua` に `omarchy-shell switchbot.panel toggle` を実行するバインドを追加します。外すときは `~/.config/omarchy/shell.json` の `bar.layout` から `switchbot.panel` を削除するか、`omarchy plugin disable switchbot.panel` を実行します。
+キーボードショートカットから開く場合は、`~/.config/hypr/bindings.lua` に `omarchy-shell mint-rabi.switchbot toggle` を実行するバインドを追加します。
 
-ポップアップは `omarchy-switchbot` の次のコマンドを引数の配列で直接起動し（シェルは経由しません）、1行のJSONを受け取ります。
+画面だけ試す場合は、プラグインのフォルダーで次を実行します。
 
 ```bash
-omarchy-switchbot --list                 # 保存済みの一覧（API通信なし）
-omarchy-switchbot --refresh              # 一覧を取得し直す
-omarchy-switchbot --power <機器ID> on|off
-omarchy-switchbot --scene <シーンID>
-omarchy-switchbot --pin <ID> / --unpin <ID>   # ピン留め（API通信なし）
+cd ~/.config/omarchy/plugins/mint-rabi.switchbot
+python3 -B bin/omarchy-switchbot --demo --settings
 ```
 
-### Waybarを使っている場合
+### ポップアップが使うコマンド
 
-Waybarが入っている環境では、`~/.config/waybar/config.jsonc` のトップレベルに `integrations/waybar.jsonc` の `custom/switchbot` 設定を追加し（隣接する項目との間にカンマが必要です）、`modules-right` に `"custom/switchbot"` を追加します。
+ポップアップは同梱の `bin/omarchy-switchbot` を `python3 -I -B` で、引数の配列として直接起動します（シェルは経由しません）。結果は1行のJSONで受け取ります。`-B` はcloneしたフォルダーに `__pycache__` を作らないためです。
 
-```jsonc
-"custom/switchbot": {
-  "exec": "$HOME/.local/bin/omarchy-switchbot --waybar",
-  "return-type": "json",
-  "interval": "once",
-  "on-click": "$HOME/.local/bin/omarchy-switchbot",
-  "tooltip": true
-},
+```bash
+bin/omarchy-switchbot --list                 # 保存済みの一覧（API通信なし）
+bin/omarchy-switchbot --refresh              # 一覧を取得し直す
+bin/omarchy-switchbot --power <機器ID> on|off
+bin/omarchy-switchbot --scene <シーンID>
+bin/omarchy-switchbot --pin <ID> / --unpin <ID>   # ピン留め（API通信なし）
+bin/omarchy-switchbot --settings             # 設定ウィンドウ
 ```
-
-反映は `pkill -SIGUSR2 waybar` で行います。`omarchy-refresh-waybar` は設定を初期状態に戻すコマンドなので使わないでください。
 
 ## 設定ウィンドウのフローティング表示（任意）
 
@@ -86,17 +100,16 @@ Waybarが入っている環境では、`~/.config/waybar/config.jsonc` のトッ
 o.window("^org\\.omarchy\\.SwitchBotWidget(\\.Demo)?$", { float = true, center = true, size = { 460, 540 } })
 ```
 
-追加後は `hyprctl reload` と `hyprctl configerrors` で確認します。アプリIDが合わない場合は `hyprctl clients` でclassを確認してください。[Hyprland公式ウィンドウルール](https://wiki.hypr.land/Configuring/Basics/Window-Rules/)
+追加後は `hyprctl reload` と `hyprctl configerrors` で確認します。[Hyprland公式ウィンドウルール](https://wiki.hypr.land/Configuring/Basics/Window-Rules/)
 
 ## 保存先と認証
 
-- 設定：`~/.config/switchbot-widget/credentials.json`
+- プラグイン：`~/.config/omarchy/plugins/mint-rabi.switchbot/`（`omarchy plugin` が管理）
+- 認証情報：`~/.config/switchbot-widget/credentials.json`
 - 一覧：`~/.cache/switchbot-widget/catalog.json`
 - ピン留め：`~/.config/switchbot-widget/pins.json`（最大50件。認証情報を削除すると一緒に消えます）
-- アプリ：`~/.local/share/omarchy-switchbot-widget/`
-- 起動コマンド：`~/.local/bin/omarchy-switchbot`
 
-`XDG_CONFIG_HOME` / `XDG_CACHE_HOME` / `XDG_DATA_HOME` に対応しています。Linuxでは認証情報をパーミッション `0600`、新規設定フォルダーを `0700` で作成します。Windows版のDPAPI暗号化ファイルは移行できません。この版の保存形式は平文なので、ディスク暗号化等はOSの設定に従います。
+`XDG_CONFIG_HOME` / `XDG_CACHE_HOME` に対応しています。Linuxでは認証情報をパーミッション `0600`、新規設定フォルダーを `0700` で作成します。Windows版のDPAPI暗号化ファイルは移行できません。この版の保存形式は平文なので、ディスク暗号化等はOSの設定に従います。
 
 `SWITCHBOT_TOKEN` と `SWITCHBOT_SECRET` の両環境変数がある場合は、保存済み設定より優先されます。画面での保存・削除は環境変数を変更しません。別アカウントの環境変数に切り替えたら「更新」で一覧を取り直してください。
 
@@ -108,23 +121,17 @@ ON/OFFボタンはBot、Plug / Plug Mini、Color Bulb、Strip Light、Ceiling Li
 
 一覧は電源状態ではありません。操作成功の表示はAPIへの送信成功を表し、実際の通電や赤外線の到達を検知するものではありません。自動ポーリングはせず「更新」時だけ一覧を取得します。通信失敗時は保存済み一覧を維持します。グループがAPI一覧に出ない場合は手動シーンを利用してください。
 
-## 検証
+## 開発
 
 ```bash
 python3 -m unittest discover -s tests -v
-python3 -m compileall -q switchbot_widget
-python3 -m switchbot_widget --waybar
+omarchy plugin validate .
+omarchy agent look plugin .
 ```
 
-APIテストは通信をモック化しており実機を操作しません。GTK画面とHyprland / バー連携はOmarchy上で `--demo` を使って確認してください。
-
-## アンインストール
+APIテストは通信をモック化しており実機を操作しません。手元の変更をバーで試すときは、作業ブランチにコミットしてから、ローカルのパスで入れ直します（`omarchy plugin add` はcloneしたときに作業ブランチを取り込みます）。
 
 ```bash
-rm -r -- "${XDG_DATA_HOME:-$HOME/.local/share}/omarchy-switchbot-widget"
-rm -- "$HOME/.local/bin/omarchy-switchbot"
-rm -- "${XDG_DATA_HOME:-$HOME/.local/share}/applications/omarchy-switchbot.desktop"
-rm -r -- "${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins/switchbot-panel"
+omarchy plugin remove mint-rabi.switchbot --yes
+omarchy plugin add "$PWD" --enable --yes
 ```
-
-バー（`shell.json` の `switchbot.panel`）/ Waybar / Hyprlandに追加した設定は手動で戻してください。認証情報は設定画面から削除できます。
