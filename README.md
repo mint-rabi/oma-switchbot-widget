@@ -117,7 +117,7 @@ o.window("^org\\.omarchy\\.SwitchBotWidget(\\.Demo)?$", { float = true, center =
 
 OpenAPI v1.1を利用します。BLE直結には対応していません。必要な機器ではSwitchBotアプリからクラウドサービスを有効にしてください。
 
-ON/OFFボタンはBot、Plug / Plug Mini、Color Bulb、Strip Light、Ceiling Light / Pro、Humidifier、Smart Fanおよび既知の赤外線リモコン種別に表示します。センサー、ロック、未対応機種、クラウドサービス無効の機器には表示しません。Botの押下モードやエアコンの詳細設定など、汎用ON/OFFで扱えない操作は手動シーンに登録して実行してください。
+ON/OFFボタンはBot、Plug / Plug Mini、Color Bulb、Strip Light、Ceiling Light / Pro、Humidifier、Smart Fan、Air Purifier（VOC / PM2.5、Table含む）および既知の赤外線リモコン種別（学習リモコンの「DIY 〜」も含む）に表示します。センサー、ロック、未対応機種、クラウドサービス無効の機器には表示しません。Botの押下モードやエアコンの詳細設定など、汎用ON/OFFで扱えない操作は手動シーンに登録して実行してください。
 
 一覧は電源状態ではありません。操作成功の表示はAPIへの送信成功を表し、実際の通電や赤外線の到達を検知するものではありません。自動ポーリングはせず「更新」時だけ一覧を取得します。通信失敗時は保存済み一覧を維持します。グループがAPI一覧に出ない場合は手動シーンを利用してください。
 

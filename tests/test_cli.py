@@ -88,7 +88,8 @@ CATALOG = {"devices": [{"deviceId": "plug", "deviceName": "Plug", "deviceType": 
                        {"deviceId": "meter", "deviceName": "Meter", "deviceType": "Meter"},
                        {"deviceId": "bulb", "deviceName": "Bulb", "deviceType": "Color Bulb"}],
            "remotes": [{"deviceId": "fan", "deviceName": "Fan", "remoteType": "DIY Fan"},
-                       {"deviceId": "tv", "deviceName": "TV", "remoteType": "TV"}],
+                       {"deviceId": "tv", "deviceName": "TV", "remoteType": "TV"},
+                       {"deviceId": "other", "deviceName": "Other", "remoteType": "Others"}],
            "scenes": [{"sceneId": "night", "sceneName": "Night"}], "cachedAt": "now"}
 
 
@@ -106,17 +107,17 @@ class PinTests(unittest.TestCase):
 
     def test_popup_hides_unoperable_devices(self):
         rows, hidden = popup_items(CATALOG, [])
-        self.assertEqual([row["id"] for row in rows], ["plug", "bulb", "tv", "night"])
+        self.assertEqual([row["id"] for row in rows], ["plug", "bulb", "fan", "tv", "night"])
         self.assertEqual(hidden, 2)
         self.assertFalse(any(row["pinned"] for row in rows))
 
     def test_pins_come_first_in_pin_order(self):
         run(args(pin="night"), self.store)
         result = run(args(pin="tv"), self.store)
-        self.assertEqual(self.ids(result), ["night", "tv", "plug", "bulb"])
-        self.assertEqual([row["pinned"] for row in result["items"]], [True, True, False, False])
-        self.assertEqual(self.ids(run(args(unpin="night"), self.store)), ["tv", "plug", "bulb", "night"])
-        self.assertEqual(self.ids(run(args(list=True), self.store)), ["tv", "plug", "bulb", "night"])
+        self.assertEqual(self.ids(result), ["night", "tv", "plug", "bulb", "fan"])
+        self.assertEqual([row["pinned"] for row in result["items"]], [True, True, False, False, False])
+        self.assertEqual(self.ids(run(args(unpin="night"), self.store)), ["tv", "plug", "bulb", "fan", "night"])
+        self.assertEqual(self.ids(run(args(list=True), self.store)), ["tv", "plug", "bulb", "fan", "night"])
 
     def test_pinning_hidden_or_unknown_id_does_not_show_it(self):
         result = run(args(pin="meter"), self.store)

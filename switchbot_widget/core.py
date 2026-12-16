@@ -183,7 +183,9 @@ class Client:
 # Explicit capabilities: sensors/locks/cameras/unknown models get no power buttons.
 POWER_TYPES = {"Bot", "Plug", "Plug Mini (JP)", "Plug Mini (US)", "Plug Mini (EU)",
                "Plug Mini (IT)", "Color Bulb", "Strip Light", "Ceiling Light",
-               "Ceiling Light Pro", "Humidifier", "Smart Fan"}
+               "Ceiling Light Pro", "Humidifier", "Smart Fan",
+               "Air Purifier VOC", "Air Purifier Table VOC",
+               "Air Purifier PM2.5", "Air Purifier Table PM2.5"}
 REMOTE_POWER_TYPES = {"TV", "Light", "Streamer", "Set Top Box", "DVD Player",
                       "Fan", "Projector", "Air Purifier", "Speaker", "Water Heater",
                       "Robot Vacuum Cleaner", "Camera", "Air Conditioner"}
@@ -191,6 +193,11 @@ REMOTE_POWER_TYPES = {"TV", "Light", "Streamer", "Set Top Box", "DVD Player",
 
 def can_power(device, remote=False):
     if remote:
-        return device.get("remoteType") in REMOTE_POWER_TYPES
+        # Learned ("DIY") remotes report e.g. "DIY Fan"; their power buttons
+        # still answer the standard turnOn/turnOff commands.
+        kind = str(device.get("remoteType") or "")
+        if kind.startswith("DIY "):
+            kind = kind[4:]
+        return kind in REMOTE_POWER_TYPES
     return (device.get("deviceType") in POWER_TYPES and
             device.get("enableCloudService") is not False)
