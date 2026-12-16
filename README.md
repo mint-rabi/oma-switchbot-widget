@@ -1,6 +1,6 @@
 # omarchy-switchbot-widget
 
-OmarchyのWaybarから開くSwitchBot操作パネル。既存の `windows-swtichbot-controller` のAPI認証・機器一覧・電源操作・手動シーン実行を参考に、Python + GTK3で実装しています。WebサーバーやNode.js、ビルドは不要です。
+OmarchyのWaybarから開くSwitchBot操作パネル。既存の `windows-swtichbot-controller` のAPI認証・機器一覧・電源操作・手動シーン実行を参考に、Python + GTK4で実装しています。WebサーバーやNode.js、ビルドは不要です。
 
 ## できること
 
@@ -17,7 +17,7 @@ OmarchyのWaybarから開くSwitchBot操作パネル。既存の `windows-swtich
 このリポジトリをOmarchyのPCにコピーまたはcloneして実行します。Python 3.10以降が必要です。
 
 ```bash
-sudo pacman -S --needed python python-gobject gtk3
+sudo pacman -S --needed python python-gobject gtk4
 bash install.sh
 ~/.local/bin/omarchy-switchbot
 ```
