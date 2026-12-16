@@ -1,1 +1,19 @@
-{ "tooltip": "SwitchBot 操作パネル" }
+{
+  "tooltip": "SwitchBot",
+  "refresh": "一覧を更新",
+  "refreshing": "一覧を取得中…",
+  "settings": "Token / Secret の設定",
+  "cachedAt": "保存 %1",
+  "devices": "機器",
+  "scenes": "シーン",
+  "action.on": "ON",
+  "action.off": "OFF",
+  "action.run": "実行",
+  "noPower": "電源操作対象外",
+  "sending": "%1 に送信中…",
+  "empty": "更新ボタンで機器・シーンを取得してください。",
+  "notConfigured": "設定（歯車アイコン、またはバーのアイコンを右クリック）でTokenとSecretを保存してください。",
+  "error.output": "omarchy-switchbot の応答を読み取れませんでした。",
+  "error.launch": "~/.local/bin/omarchy-switchbot を実行できませんでした。install.sh を実行し直してください。",
+  "stale": "一覧は現在の電源状態ではありません。"
+}
