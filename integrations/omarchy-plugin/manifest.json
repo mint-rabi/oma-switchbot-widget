@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "switchbot.panel",
+  "name": "SwitchBot",
+  "version": "1.0.0",
+  "author": "oma-switchbot-widget",
+  "license": "MIT",
+  "description": "Opens the SwitchBot control panel from the bar",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "SwitchBot",
+    "description": "Opens the SwitchBot control panel",
+    "category": "Tools",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

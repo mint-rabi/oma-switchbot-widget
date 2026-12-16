@@ -9,7 +9,7 @@ def main():
     parser.add_argument("--demo", action="store_true", help="通信せずサンプル画面を表示")
     args = parser.parse_args()
     if args.waybar:
-        print(json.dumps({"text": "󰠗", "tooltip": "SwitchBot 操作パネル", "class": "switchbot"}))
+        print(json.dumps({"text": "󰟑", "tooltip": "SwitchBot 操作パネル", "class": "switchbot"}))
         return
     try:
         from .ui import run

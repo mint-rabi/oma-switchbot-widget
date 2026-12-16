@@ -1,6 +1,6 @@
 # omarchy-switchbot-widget
 
-OmarchyのWaybarから開くSwitchBot操作パネル。既存の `windows-swtichbot-controller` のAPI認証・機器一覧・電源操作・手動シーン実行を参考に、Python + GTK4で実装しています。WebサーバーやNode.js、ビルドは不要です。
+Omarchyのバーから開くSwitchBot操作パネル。既存の `windows-swtichbot-controller` のAPI認証・機器一覧・電源操作・手動シーン実行を参考に、Python + GTK4で実装しています。WebサーバーやNode.js、ビルドは不要です。
 
 ## できること
 
@@ -34,12 +34,21 @@ Token / SecretはSwitchBotアプリの開発者向けオプションで取得で
 python3 -m switchbot_widget --demo
 ```
 
-## Waybarに追加
+## バーに追加
 
-`~/.config/waybar/config.jsonc` のトップレベルに、`integrations/waybar.jsonc` の `custom/switchbot` 設定を追加します（隣接する項目との間にカンマが必要です）。`modules-right` にも `"custom/switchbot"` を追加します。既存設定はインストーラーで上書きしません。
+現在のOmarchy（4.6.1で確認）のバーはWaybarではなくOmarchyシェル（Quickshell）です。`install.sh` が `~/.config/omarchy/plugins/switchbot-panel/` にバー用プラグイン（`integrations/omarchy-plugin/`）をコピーするので、次のコマンドでバーに置きます。
+
+```bash
+omarchy bar put switchbot.panel --section right
+```
+
+インストール直後に「not a known widget」と出た場合は、シェルがプラグインを読み込むまで数秒待ってからもう一度実行してください。アイコンをクリックするとパネルが開きます。すでに開いている場合はそのウィンドウが前面に出ます。外すときは `~/.config/omarchy/shell.json` の `bar.layout` から `switchbot.panel` を削除するか、`omarchy plugin disable switchbot.panel` を実行します。
+
+### Waybarを使っている場合
+
+Waybarが入っている環境では、`~/.config/waybar/config.jsonc` のトップレベルに `integrations/waybar.jsonc` の `custom/switchbot` 設定を追加し（隣接する項目との間にカンマが必要です）、`modules-right` に `"custom/switchbot"` を追加します。
 
 ```jsonc
-"modules-right": ["custom/switchbot", "bluetooth", "network", "pulseaudio", "cpu", "battery"],
 "custom/switchbot": {
   "exec": "$HOME/.local/bin/omarchy-switchbot --waybar",
   "return-type": "json",
@@ -49,9 +58,7 @@ python3 -m switchbot_widget --demo
 },
 ```
 
-既存の `modules-right` は必要な項目を残して編集してください。Omarchyの `omarchy-refresh-waybar` で反映できます。アイコンが表示されない場合はOmarchyのNerd Font設定を確認するか、`__main__.py` の `text` を `SB` に変更してください。
-
-参考：[Omarchy公式Waybar設定](https://github.com/omacom/omarchy/blob/master/config/waybar/config.jsonc)
+反映は `pkill -SIGUSR2 waybar` で行います。`omarchy-refresh-waybar` は設定を初期状態に戻すコマンドなので使わないでください。
 
 ## フローティング表示（任意）
 
@@ -92,7 +99,7 @@ python3 -m compileall -q switchbot_widget
 python3 -m switchbot_widget --waybar
 ```
 
-APIテストは通信をモック化しており実機を操作しません。GTK画面とHyprland / Waybar連携はOmarchy上で `--demo` を使って確認してください。
+APIテストは通信をモック化しており実機を操作しません。GTK画面とHyprland / バー連携はOmarchy上で `--demo` を使って確認してください。
 
 ## アンインストール
 
@@ -100,6 +107,7 @@ APIテストは通信をモック化しており実機を操作しません。GT
 rm -r -- "${XDG_DATA_HOME:-$HOME/.local/share}/omarchy-switchbot-widget"
 rm -- "$HOME/.local/bin/omarchy-switchbot"
 rm -- "${XDG_DATA_HOME:-$HOME/.local/share}/applications/omarchy-switchbot.desktop"
+rm -r -- "${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins/switchbot-panel"
 ```
 
-Waybar / Hyprlandに追加した設定は手動で戻してください。認証情報は設定画面から削除できます。
+バー（`shell.json` の `switchbot.panel`）/ Waybar / Hyprlandに追加した設定は手動で戻してください。認証情報は設定画面から削除できます。
